@@ -1,0 +1,8 @@
+kokoro-onnx
+faster-whisper
+pillow
+numpy
+pyyaml
+fastapi
+uvicorn[standard]
+python-multipart
