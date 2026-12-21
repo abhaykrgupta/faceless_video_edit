@@ -8,7 +8,7 @@ from core.script_parser import parse_script
 from core.profiles import load_profile
 from core.images import load_images
 from core.tts import synthesize_all
-from core.captions import get_word_timestamps, chunk_captions
+from core.captions import get_script_aligned_words, chunk_captions
 from core.compositor import render_scenes_video
 from core.audio_mix import build_background_track, mix_voice_and_music, load_or_synth_sfx, overlay_sfx
 
@@ -49,7 +49,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
 
     scenes_data = []
     for image_path, r in zip(image_paths, tts_results):
-        words = get_word_timestamps(r["wav_path"], language=lang)
+        words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
         chunks = chunk_captions(words, 3)
         scenes_data.append({
             "image_path": image_path,
