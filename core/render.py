@@ -10,6 +10,7 @@ from core.images import load_images
 from core.tts import synthesize_all
 from core.captions import get_word_timestamps, chunk_captions
 from core.compositor import render_scenes_video
+from core.audio_mix import build_background_track, mix_voice_and_music
 
 
 def _concat_wavs(wav_paths, out_path):
@@ -62,10 +63,16 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     voice_track = os.path.join(audio_dir, "_voice_track.wav")
     _concat_wavs([r["wav_path"] for r in tts_results], voice_track)
 
+    voice_data, sr = sf.read(voice_track)
+    music = build_background_track(profile, len(voice_data) / sr, sr)
+    mixed = mix_voice_and_music(voice_data, music)
+    mixed_track = os.path.join(audio_dir, "_mixed_track.wav")
+    sf.write(mixed_track, mixed, sr)
+
     mux_cmd = [
         "ffmpeg", "-y",
         "-i", silent_video,
-        "-i", voice_track,
+        "-i", mixed_track,
         "-c:v", "copy", "-c:a", "aac", "-shortest",
         out_path,
     ]
