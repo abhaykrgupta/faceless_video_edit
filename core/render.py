@@ -73,7 +73,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     progress("video", "Rendering video frames...", 65)
     silent_video = os.path.join(job_dir, "out", "_silent.mp4")
     render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
-                         seed_key=os.path.abspath(script_path))
+                         seed_key=os.path.abspath(script_path), lang=lang)
     progress("video", "Video frames rendered", 85)
 
     voice_track = os.path.join(audio_dir, "_voice_track.wav")

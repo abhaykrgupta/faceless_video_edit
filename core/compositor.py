@@ -24,7 +24,7 @@ def _ffmpeg_writer(out_path, W, H, fps):
 
 
 def render_scenes_video(scenes_data, out_path, profile, fmt="reel", fps=FPS,
-                         hook_title=None, hook_duration=3.0, seed_key="default"):
+                         hook_title=None, hook_duration=3.0, seed_key="default", lang="en"):
     """scenes_data: [{image_path, duration, chunks, effects}] in scene order.
     Writes a silent (video-only) mp4 with motion + effect tags + captions + hook title burned in."""
     W, H = FORMATS[fmt]
@@ -75,10 +75,11 @@ def render_scenes_video(scenes_data, out_path, profile, fmt="reel", fps=FPS,
                 frame = apply_flicker(frame, rng)
 
             chunk = find_active_chunk(chunks, t_local)
-            frame = draw_caption(frame, chunk, t_local, profile.captions, W, H)
+            frame = draw_caption(frame, chunk, t_local, profile.captions, W, H, lang=lang)
 
             if hook_title and global_t < hook_duration:
-                frame = draw_hook_title(frame, hook_title, global_t, profile.title_style, W, H, duration=hook_duration)
+                frame = draw_hook_title(frame, hook_title, global_t, profile.title_style, W, H,
+                                         duration=hook_duration, lang=lang)
 
             if "flash" in effects:
                 frame = apply_flash(frame, t_local)

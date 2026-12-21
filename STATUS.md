@@ -1,6 +1,6 @@
 # Status — Faceless Video Tool
 
-Last updated: 2026-12-21 (after web UI build)
+Last updated: 2026-12-21 (after Devanagari caption/title font fix)
 
 This file is updated after every work session so you can check progress without re-reading the whole chat. See `PROJECT.md` for the full spec.
 
@@ -11,8 +11,8 @@ This file is updated after every work session so you can check progress without 
 | Script parsing | `script.txt` -> scenes, `[tag]` extraction (effects, sfx, voice, emotion) | unit-run on sample script |
 | Profiles | `mystery`/`emotional`/`pets` YAML, en+hi voice/speed, caption/title style, disclaimer | all 3 load and validate |
 | TTS | Kokoro-onnx, 54 voices, en+hi, per-scene `[voice:]`/`[emotion:]` overrides, voice/speed override params | real audio generated, Hindi confirmed |
-| Captions | faster-whisper word timing, **aligned back onto the original script words** (Whisper's own transcription is never shown — e.g. "ten" stays "ten", not "10") | tested on "ten years" case, confirmed fixed |
-| Caption rendering | 3-word chunks, active word yellow, black outline, auto-shrink | rendered + visually inspected |
+| Captions | faster-whisper word timing, **aligned back onto the original script words** (Whisper's own transcription is never shown — e.g. "ten" stays "ten", not "10"; also confirmed correct for Devanagari script) | tested on "ten years" case and a Hindi 2-scene script, confirmed fixed |
+| Caption rendering | 3-word chunks, active word yellow, black outline, auto-shrink. `--lang hi` auto-switches to **Noto Sans Devanagari** (free, OFL, variable font pinned to bold weight 700) for both captions and hook title | rendered + visually inspected, ligatures/conjuncts render correctly |
 | Motion | Alternating zoom in/out (floor 1.0x), crossfade, pan-left/right override | rendered + visually inspected |
 | Effects | `[shake]`, `[flash]`, `[flicker]`, `[pan-left/right]`, `[sfx:name]` (real file or synthesized fallback blip), per-script seeded RNG for variety | flash/shake/sfx confirmed (sfx via measured amplitude spike) |
 | Hook title | Wrapped, boxed, fades out, cuts off after ~3s | rendered + visually inspected |

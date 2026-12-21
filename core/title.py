@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from core.captions_render import _get_font
+from core.captions_render import _get_font, font_name_for_lang
 
 FADE_OUT_SEC = 0.4
 
@@ -13,11 +13,12 @@ def _hex_to_rgb(hex_color: str):
     return tuple(int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def draw_hook_title(frame_bgr, title_text: str, t: float, title_style: dict, W: int, H: int, duration: float = 3.0):
+def draw_hook_title(frame_bgr, title_text: str, t: float, title_style: dict, W: int, H: int,
+                     duration: float = 3.0, lang: str = "en"):
     if not title_text or t >= duration:
         return frame_bgr
 
-    font_name = title_style.get("font", "Arial-Bold")
+    font_name = font_name_for_lang(title_style.get("font", "Arial-Bold"), lang)
     color_rgb = _hex_to_rgb(title_style.get("color", "#FFFFFF"))
     bg_rgb = _hex_to_rgb(title_style.get("bg", "#000000"))
     font_size = round(H * 0.045)

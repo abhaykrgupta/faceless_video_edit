@@ -8,6 +8,7 @@ from core.profiles import REPO_ROOT
 
 FONTS_DIR = os.path.join(REPO_ROOT, "assets", "fonts")
 FALLBACK_FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+DEVANAGARI_FONT = "NotoSansDevanagari-Variable"
 
 _font_cache = {}
 
@@ -17,11 +18,30 @@ def _resolve_font_path(name: str) -> str:
     return candidate if os.path.isfile(candidate) else FALLBACK_FONT
 
 
+def _apply_bold_variation(font):
+    """Variable fonts (e.g. Noto Sans Devanagari) default to regular weight; pin to bold."""
+    try:
+        axes = font.get_variation_axes()
+    except OSError:
+        return font
+    values = [a["default"] for a in axes]
+    for i, a in enumerate(axes):
+        if a["name"] == b"Weight":
+            values[i] = min(700, a["maximum"])
+    font.set_variation_by_axes(values)
+    return font
+
+
 def _get_font(name: str, size: int):
     key = (name, size)
     if key not in _font_cache:
-        _font_cache[key] = ImageFont.truetype(_resolve_font_path(name), size)
+        font = ImageFont.truetype(_resolve_font_path(name), size)
+        _font_cache[key] = _apply_bold_variation(font)
     return _font_cache[key]
+
+
+def font_name_for_lang(caption_style_font: str, lang: str) -> str:
+    return DEVANAGARI_FONT if lang == "hi" else caption_style_font
 
 
 def find_active_chunk(chunks: list[dict], t: float):
@@ -59,14 +79,14 @@ def _draw_outlined_text(draw, pos, text, font, fill, outline_color, outline_px):
     draw.text((x, y), text, font=font, fill=fill)
 
 
-def draw_caption(frame_bgr, chunk: dict | None, t: float, caption_style: dict, W: int, H: int):
+def draw_caption(frame_bgr, chunk: dict | None, t: float, caption_style: dict, W: int, H: int, lang: str = "en"):
     if chunk is None:
         return frame_bgr
 
     words = chunk["words"]
     active_idx = _active_word_index(chunk, t)
 
-    font_name = caption_style.get("font", "Arial-Bold")
+    font_name = font_name_for_lang(caption_style.get("font", "Arial-Bold"), lang)
     font_size = max(10, round(caption_style.get("size_ratio", 0.055) * H))
     outline_px = caption_style.get("outline_px", 3)
     color = caption_style.get("color", "#FFFFFF")
