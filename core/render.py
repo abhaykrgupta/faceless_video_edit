@@ -1,0 +1,74 @@
+"""Orchestrates: parse script -> TTS -> whisper captions -> compositor -> mux audio -> final mp4."""
+import os
+import subprocess
+import numpy as np
+import soundfile as sf
+
+from core.script_parser import parse_script
+from core.profiles import load_profile
+from core.images import load_images
+from core.tts import synthesize_all
+from core.captions import get_word_timestamps, chunk_captions
+from core.compositor import render_scenes_video
+
+
+def _concat_wavs(wav_paths, out_path):
+    chunks = []
+    sr = None
+    for p in wav_paths:
+        data, this_sr = sf.read(p)
+        if sr is None:
+            sr = this_sr
+        elif this_sr != sr:
+            raise ValueError(f"Sample rate mismatch: {p} is {this_sr}, expected {sr}")
+        chunks.append(data)
+    audio = np.concatenate(chunks)
+    sf.write(out_path, audio, sr)
+    return out_path
+
+
+def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
+                  hook_title=None, out_path=None, job_dir=None):
+    profile = load_profile(profile_name)
+    scenes = parse_script(script_path)
+    image_paths = load_images(images_dir)
+
+    if len(image_paths) != len(scenes):
+        raise ValueError(
+            f"Scene/image count mismatch: {len(scenes)} scenes in script, "
+            f"{len(image_paths)} images in {images_dir}"
+        )
+
+    job_dir = job_dir or os.path.dirname(os.path.abspath(script_path))
+    audio_dir = os.path.join(job_dir, "audio")
+    out_path = out_path or os.path.join(job_dir, "out", "final.mp4")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
+    tts_results = synthesize_all(scenes, profile, lang, audio_dir)
+
+    scenes_data = []
+    for image_path, r in zip(image_paths, tts_results):
+        words = get_word_timestamps(r["wav_path"], language=lang)
+        chunks = chunk_captions(words, 3)
+        scenes_data.append({
+            "image_path": image_path,
+            "duration": r["duration"],
+            "chunks": chunks,
+        })
+
+    silent_video = os.path.join(job_dir, "out", "_silent.mp4")
+    render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title)
+
+    voice_track = os.path.join(audio_dir, "_voice_track.wav")
+    _concat_wavs([r["wav_path"] for r in tts_results], voice_track)
+
+    mux_cmd = [
+        "ffmpeg", "-y",
+        "-i", silent_video,
+        "-i", voice_track,
+        "-c:v", "copy", "-c:a", "aac", "-shortest",
+        out_path,
+    ]
+    subprocess.run(mux_cmd, check=True)
+
+    return out_path

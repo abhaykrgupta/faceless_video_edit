@@ -1,0 +1,24 @@
+name: emotional
+languages:
+  en:
+    voice: af_bella
+    speed: 1.0
+  hi:
+    voice: hf_alpha
+    speed: 1.0
+captions:
+  font: Montserrat-Bold
+  size_ratio: 0.06
+  color: "#FFFFFF"
+  highlight_color: "#FFD700"
+  outline_color: "#000000"
+  outline_px: 3
+music_dir: assets/music/emotional
+sfx_dir: assets/sfx
+default_effects: [zoom, crossfade]
+watermark: null
+disclaimer: "Fictional story."
+title_style:
+  font: Montserrat-ExtraBold
+  color: "#FFFFFF"
+  bg: "#2B2B2B"

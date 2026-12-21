@@ -1,5 +1,8 @@
 kokoro-onnx
+soundfile
+opencv-python
 faster-whisper
+av==13.1.0
 pillow
 numpy
 pyyaml

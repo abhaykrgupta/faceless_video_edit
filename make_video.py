@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""CLI entrypoint: turn a script.txt + images/ folder into a finished MP4."""
+import argparse
+import os
+import sys
+
+from core.render import render_video
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Turn a script + images into a finished faceless video.")
+    parser.add_argument("script", help="Path to script.txt")
+    parser.add_argument("--images", help="Path to images/ folder (default: sibling 'images' dir next to script)")
+    parser.add_argument("--profile", required=True, help="Channel profile name (mystery, emotional, pets)")
+    parser.add_argument("--format", choices=["reel", "long"], default="reel")
+    parser.add_argument("--lang", choices=["en", "hi"], default="en")
+    parser.add_argument("--hook", default=None, help="Hook title text for the first ~3 seconds")
+    parser.add_argument("--out", default=None, help="Output mp4 path (default: <script_dir>/out/final.mp4)")
+    args = parser.parse_args()
+
+    script_path = os.path.abspath(args.script)
+    script_dir = os.path.dirname(script_path)
+    images_dir = os.path.abspath(args.images) if args.images else os.path.join(script_dir, "images")
+
+    if not os.path.isfile(script_path):
+        sys.exit(f"Script not found: {script_path}")
+    if not os.path.isdir(images_dir):
+        sys.exit(f"Images folder not found: {images_dir}")
+
+    out_path = render_video(
+        script_path=script_path,
+        images_dir=images_dir,
+        profile_name=args.profile,
+        fmt=args.format,
+        lang=args.lang,
+        hook_title=args.hook,
+        job_dir=script_dir,
+        out_path=os.path.abspath(args.out) if args.out else None,
+    )
+    print(f"Done: {out_path}")
+
+
+if __name__ == "__main__":
+    main()

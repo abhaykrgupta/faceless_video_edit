@@ -191,3 +191,6 @@ title_style:
 - Kokoro model files are large-ish binary — must be `.gitignore`d, not committed.
 - Mixing kids-adjacent "animal cartoon" content (phase 4) needs explicit non-"made for
   kids" tagging on upload — tool won't set that automatically; flag at upload time, not render time.
+- PyAV 19.x breaks faster-whisper's `decode_audio()` (removed `metadata_errors` kwarg) —
+  pinned `av==13.1.0` in requirements.txt. Don't let `pip install -U` drift this back up.
+

@@ -1,0 +1,5 @@
+[flash] In 1947, a ship vanished without a trace. Did you know it was never found?
+
+[voice:af_bella][emotion:sad] She waited at the station every single day for ten years.
+
+[shake][sfx:heartbeat] Then, out of nowhere, he walked through the door.
