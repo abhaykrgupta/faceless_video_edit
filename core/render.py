@@ -29,7 +29,13 @@ def _concat_wavs(wav_paths, out_path):
 
 
 def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
-                  hook_title=None, out_path=None, job_dir=None):
+                  hook_title=None, out_path=None, job_dir=None,
+                  voice_override=None, speed_override=None, progress_cb=None):
+    """progress_cb(stage: str, detail: str, percent: int), called at major pipeline stages."""
+    def progress(stage, detail, percent):
+        if progress_cb:
+            progress_cb(stage, detail, percent)
+
     profile = load_profile(profile_name)
     scenes = parse_script(script_path)
     image_paths = load_images(images_dir)
@@ -45,10 +51,15 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     out_path = out_path or os.path.join(job_dir, "out", "final.mp4")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
-    tts_results = synthesize_all(scenes, profile, lang, audio_dir)
+    progress("parsing", f"Parsed {len(scenes)} scenes", 5)
+
+    tts_results = synthesize_all(scenes, profile, lang, audio_dir,
+                                  voice_override=voice_override, speed_override=speed_override,
+                                  progress_cb=progress)
 
     scenes_data = []
-    for image_path, r in zip(image_paths, tts_results):
+    n = len(tts_results)
+    for i, (image_path, r) in enumerate(zip(image_paths, tts_results)):
         words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
         chunks = chunk_captions(words, 3)
         scenes_data.append({
@@ -57,14 +68,18 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
             "chunks": chunks,
             "effects": r["scene"].effects,
         })
+        progress("captions", f"Captions {i + 1}/{n}", 40 + round(20 * (i + 1) / n))
 
+    progress("video", "Rendering video frames...", 65)
     silent_video = os.path.join(job_dir, "out", "_silent.mp4")
     render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
                          seed_key=os.path.abspath(script_path))
+    progress("video", "Video frames rendered", 85)
 
     voice_track = os.path.join(audio_dir, "_voice_track.wav")
     _concat_wavs([r["wav_path"] for r in tts_results], voice_track)
 
+    progress("audio", "Mixing background audio...", 88)
     voice_data, sr = sf.read(voice_track)
     music = build_background_track(profile, len(voice_data) / sr, sr)
     mixed = mix_voice_and_music(voice_data, music)
@@ -78,7 +93,9 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
 
     mixed_track = os.path.join(audio_dir, "_mixed_track.wav")
     sf.write(mixed_track, mixed, sr)
+    progress("audio", "Audio mixed", 93)
 
+    progress("mux", "Muxing final video...", 96)
     mux_cmd = [
         "ffmpeg", "-y",
         "-i", silent_video,
@@ -86,6 +103,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
         "-c:v", "copy", "-c:a", "aac", "-shortest",
         out_path,
     ]
-    subprocess.run(mux_cmd, check=True)
+    subprocess.run(mux_cmd, check=True, capture_output=True)
 
+    progress("done", "Done", 100)
     return out_path

@@ -32,9 +32,13 @@ def get_kokoro():
     return _kokoro
 
 
-def synthesize_scene(scene: Scene, profile: Profile, lang: str, out_dir: str) -> tuple[str, float]:
+def synthesize_scene(scene: Scene, profile: Profile, lang: str, out_dir: str,
+                      voice_override: str | None = None, speed_override: float | None = None) -> tuple[str, float]:
     """Generate wav for one scene. Returns (wav_path, duration_seconds)."""
     base_voice, base_speed = profile.voice_for(lang)
+    base_voice = voice_override or base_voice
+    base_speed = speed_override if speed_override is not None else base_speed
+
     voice = scene.voice or base_voice
     speed = base_speed * EMOTION_SPEED.get(scene.emotion, 1.0)
 
@@ -49,10 +53,15 @@ def synthesize_scene(scene: Scene, profile: Profile, lang: str, out_dir: str) ->
     return wav_path, duration
 
 
-def synthesize_all(scenes: list[Scene], profile: Profile, lang: str, out_dir: str) -> list[dict]:
+def synthesize_all(scenes: list[Scene], profile: Profile, lang: str, out_dir: str,
+                    voice_override: str | None = None, speed_override: float | None = None,
+                    progress_cb=None) -> list[dict]:
     """Returns list of {scene, wav_path, duration} in scene order."""
     results = []
-    for scene in scenes:
-        wav_path, duration = synthesize_scene(scene, profile, lang, out_dir)
+    n = len(scenes)
+    for i, scene in enumerate(scenes):
+        wav_path, duration = synthesize_scene(scene, profile, lang, out_dir, voice_override, speed_override)
         results.append({"scene": scene, "wav_path": wav_path, "duration": duration})
+        if progress_cb:
+            progress_cb("voice", f"Voice {i + 1}/{n}", 10 + round(30 * (i + 1) / n))
     return results

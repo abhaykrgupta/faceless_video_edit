@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Faceless Video Tool</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Faceless Video Tool</h1>
+
+<div class="layout">
+  <div class="col">
+    <label for="script">Script (one scene per paragraph, blank line between)</label>
+    <textarea id="script" rows="12" placeholder="[flash] In 1947, a ship vanished without a trace.
+
+She waited at the station every single day for ten years.
+
+[shake][sfx:heartbeat] Then, out of nowhere, he walked through the door."></textarea>
+    <div id="sceneCount" class="hint"></div>
+
+    <label for="imagesInput">Images (one per scene; drag thumbnails to reorder)</label>
+    <input type="file" id="imagesInput" multiple accept="image/*">
+    <div id="thumbs" class="thumbs"></div>
+
+    <div class="row">
+      <div class="field">
+        <label for="profile">Profile</label>
+        <select id="profile"></select>
+      </div>
+      <div class="field">
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="reel">Reel (1080x1920)</option>
+          <option value="long">Long (1920x1080)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lang">Language</label>
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field grow">
+        <label for="voice">Voice</label>
+        <div class="voice-row">
+          <select id="voice"></select>
+          <button type="button" id="previewVoiceBtn">Preview</button>
+        </div>
+        <audio id="previewAudio"></audio>
+      </div>
+      <div class="field grow">
+        <label for="speed">Speed: <span id="speedVal">1.0</span></label>
+        <input type="range" id="speed" min="0.7" max="1.3" step="0.05" value="1.0">
+      </div>
+    </div>
+
+    <label for="hook">Hook title (first ~3s, optional)</label>
+    <input type="text" id="hook" placeholder="This ship vanished in 1947 and was never found.">
+
+    <button id="renderBtn">Render video</button>
+
+    <div id="progressWrap" class="hidden">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="progressLabel" class="hint"></div>
+    </div>
+    <div id="errorBox" class="error hidden"></div>
+  </div>
+
+  <div class="col">
+    <div id="resultBox" class="hidden">
+      <h2>Result</h2>
+      <video id="resultVideo" controls></video>
+      <a id="downloadLink" download>Download MP4</a>
+    </div>
+
+    <h2>Recent videos</h2>
+    <ul id="recentList" class="recent-list"></ul>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

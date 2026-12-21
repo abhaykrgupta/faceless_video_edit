@@ -16,6 +16,8 @@ def main():
     parser.add_argument("--lang", choices=["en", "hi"], default="en")
     parser.add_argument("--hook", default=None, help="Hook title text for the first ~3 seconds")
     parser.add_argument("--out", default=None, help="Output mp4 path (default: <script_dir>/out/final.mp4)")
+    parser.add_argument("--voice", default=None, help="Override the profile's default Kokoro voice")
+    parser.add_argument("--speed", type=float, default=None, help="Override the profile's default speed")
     args = parser.parse_args()
 
     script_path = os.path.abspath(args.script)
@@ -36,6 +38,8 @@ def main():
         hook_title=args.hook,
         job_dir=script_dir,
         out_path=os.path.abspath(args.out) if args.out else None,
+        voice_override=args.voice,
+        speed_override=args.speed,
     )
     print(f"Done: {out_path}")
 
