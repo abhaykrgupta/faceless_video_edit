@@ -10,7 +10,7 @@ from core.images import load_images
 from core.tts import synthesize_all
 from core.captions import get_word_timestamps, chunk_captions
 from core.compositor import render_scenes_video
-from core.audio_mix import build_background_track, mix_voice_and_music
+from core.audio_mix import build_background_track, mix_voice_and_music, load_or_synth_sfx, overlay_sfx
 
 
 def _concat_wavs(wav_paths, out_path):
@@ -55,10 +55,12 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
             "image_path": image_path,
             "duration": r["duration"],
             "chunks": chunks,
+            "effects": r["scene"].effects,
         })
 
     silent_video = os.path.join(job_dir, "out", "_silent.mp4")
-    render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title)
+    render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
+                         seed_key=os.path.abspath(script_path))
 
     voice_track = os.path.join(audio_dir, "_voice_track.wav")
     _concat_wavs([r["wav_path"] for r in tts_results], voice_track)
@@ -66,6 +68,14 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     voice_data, sr = sf.read(voice_track)
     music = build_background_track(profile, len(voice_data) / sr, sr)
     mixed = mix_voice_and_music(voice_data, music)
+
+    scene_start = 0.0
+    for r in tts_results:
+        for sfx_name in r["scene"].sfx:
+            sfx = load_or_synth_sfx(profile, sfx_name, sr)
+            mixed = overlay_sfx(mixed, sfx, round(scene_start * sr))
+        scene_start += r["duration"]
+
     mixed_track = os.path.join(audio_dir, "_mixed_track.wav")
     sf.write(mixed_track, mixed, sr)
 

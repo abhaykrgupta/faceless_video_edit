@@ -4,6 +4,7 @@ import numpy as np
 import cv2
 
 from core.images import load_and_resize
+from core.effects import pan_center
 
 FORMATS = {
     "reel": (1080, 1920),
@@ -14,9 +15,14 @@ ZOOM, FADE = 0.12, 0.35
 FPS = 30
 
 
-def zoomed(img, progress, zoom_in, W, H):
-    z = 1 + ZOOM * (progress if zoom_in else 1 - progress)  # never below 1.0x
-    m = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+def zoomed(img, progress, zoom_in, W, H, pan_dir=None):
+    if pan_dir:
+        z = 1 + ZOOM  # constant comfortable zoom, gives headroom to pan across
+        cx, cy = pan_center(W, H, z, pan_dir, progress)
+    else:
+        z = 1 + ZOOM * (progress if zoom_in else 1 - progress)  # never below 1.0x
+        cx, cy = W / 2, H / 2
+    m = cv2.getRotationMatrix2D((cx, cy), 0, z)
     return cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
