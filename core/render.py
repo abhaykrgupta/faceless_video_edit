@@ -10,6 +10,8 @@ from core.images import load_images
 from core.tts import synthesize_all
 from core.captions import get_script_aligned_words, chunk_captions
 from core.compositor import render_scenes_video
+from core.smart_compositor import render_smart_video
+from core.timing import plan_video
 from core.audio_mix import build_background_track, mix_voice_and_music, load_or_synth_sfx, overlay_sfx
 from core.cache import load_cached_words, save_words
 
@@ -35,7 +37,7 @@ def _concat_wavs(wav_paths, out_path, pause_seconds=0.0):
 def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
                   hook_title=None, out_path=None, job_dir=None,
                   voice_override=None, speed_override=None, progress_cb=None,
-                  captions=True):
+                  captions=True, auto_animation=True, pace="fast"):
     """progress_cb(stage: str, detail: str, percent: int), called at major pipeline stages."""
     def progress(stage, detail, percent):
         if progress_cb:
@@ -66,23 +68,24 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     n = len(tts_results)
     pause = profile.pause_between_scenes
     for i, (image_path, r) in enumerate(zip(image_paths, tts_results)):
-        if captions:
+        words = []
+        if captions or auto_animation:
             cached_words = load_cached_words(r["cache_dir"])
             if cached_words is not None:
                 words = cached_words
             else:
                 words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
                 save_words(r["cache_dir"], words)
-            chunks = chunk_captions(words, 3)
-        else:
-            chunks = []
+        chunks = chunk_captions(words, 3) if captions else []
         is_last = i == n - 1
-        video_duration = r["duration"] + (0.0 if is_last else pause)
+        pause_after = 0.0 if is_last else pause
         scenes_data.append({
             "image_path": image_path,
-            "duration": video_duration,
+            "duration": r["duration"],  # voice-only seconds
+            "pause_after": pause_after,
             "chunks": chunks,
             "effects": r["scene"].effects,
+            "words": words,
         })
         if captions:
             progress("captions", f"Captions {i + 1}/{n}", 40 + round(20 * (i + 1) / n))
@@ -91,8 +94,25 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
 
     progress("video", "Rendering video frames...", 65)
     silent_video = os.path.join(job_dir, "out", "_silent.mp4")
-    render_scenes_video(scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
-                         seed_key=os.path.abspath(script_path), lang=lang)
+    whoosh_scene_indices = set()
+    if auto_animation:
+        plan = plan_video([{"duration": s["duration"], "words": s["words"]} for s in scenes_data], profile, pace=pace)
+        for s, planned in zip(scenes_data, plan["scenes"]):
+            s["shot_boundaries"] = planned["shot_boundaries"]
+        for warning in plan["warnings"]:
+            progress("video", warning, 65)
+        _, whoosh_scene_indices = render_smart_video(
+            scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
+            seed_key=os.path.abspath(script_path), lang=lang,
+        )
+    else:
+        legacy_scenes = [
+            {"image_path": s["image_path"], "duration": s["duration"] + s["pause_after"],
+             "chunks": s["chunks"], "effects": s["effects"]}
+            for s in scenes_data
+        ]
+        render_scenes_video(legacy_scenes, silent_video, profile, fmt=fmt, hook_title=hook_title,
+                             seed_key=os.path.abspath(script_path), lang=lang)
     progress("video", "Video frames rendered", 85)
 
     voice_track = os.path.join(audio_dir, "_voice_track.wav")
@@ -108,6 +128,9 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
         for sfx_name in r["scene"].sfx:
             sfx = load_or_synth_sfx(profile, sfx_name, sr)
             mixed = overlay_sfx(mixed, sfx, round(scene_start * sr))
+        if i in whoosh_scene_indices:
+            whoosh = load_or_synth_sfx(profile, "whoosh", sr)
+            mixed = overlay_sfx(mixed, whoosh, round((scene_start + r["duration"]) * sr))
         scene_start += r["duration"]
         if i < n - 1:
             scene_start += pause

@@ -19,6 +19,10 @@ def main():
     parser.add_argument("--voice", default=None, help="Override the profile's default Kokoro voice")
     parser.add_argument("--speed", type=float, default=None, help="Override the profile's default speed")
     parser.add_argument("--no-captions", action="store_true", help="Disable captions and skip whisper timing")
+    parser.add_argument("--no-auto-animation", action="store_true",
+                         help="Disable Smart Profiles auto animation (motion/transitions work as before)")
+    parser.add_argument("--pace", choices=["fast", "normal", "slow"], default="fast",
+                         help="Image pace: multiplies max shot length (fast=1.0x, normal=1.3x, slow=1.7x)")
     args = parser.parse_args()
 
     script_path = os.path.abspath(args.script)
@@ -42,6 +46,8 @@ def main():
         voice_override=args.voice,
         speed_override=args.speed,
         captions=not args.no_captions,
+        auto_animation=not args.no_auto_animation,
+        pace=args.pace,
     )
     print(f"Done: {out_path}")
 

@@ -95,6 +95,18 @@ Relevant new top-level keys beyond what already exists (`languages`, `captions`,
 `motivational`/`facts` get newly-designed caption/title colors (no palette was specified) —
 flagged for your tuning pass in step 6e.
 
+## Step 4 implementation notes (simplifications, for your step 6e tuning pass)
+- Motion type is chosen **per scene** (applies to all its shots), not per shot -- this is what
+  makes "don't start two consecutive scenes with the same motion" clean to guarantee.
+- facts' "extra punch-in when a number is spoken" is a small +0.03 zoom bump near the number
+  word's timestamp, layered on top of the base punch-in -- a deliberately cheap version.
+- Blur-vs-crop decision uses a 20%-crop tolerance threshold (my own calibration, not specified).
+- Caption `words_per_chunk` / `pop_in` / `highlight_numbers` are **not wired yet** -- captions
+  still render as fixed 3-word chunks regardless of profile. That's step 5 scope.
+- Hard-cut profiles (motivational, facts) still get the trailing pause as held-frame time on the
+  last shot before the hard cut (no visual crossfade, since hard_cut means no blending) -- audio
+  pause is still real.
+
 ## Nothing existing may break
 - Before step 1: commit current state, run existing tests, render `projects/_sample` as baseline.
 - After every step: re-run baseline + English, Hindi, reel, long, captions on/off, manual tags,
@@ -108,10 +120,10 @@ flagged for your tuning pass in step 6e.
       No visual change yet. *(done 2026-12-23)*
 - [x] **Step 2 — Voice**: apply voice/speed/pauses, with per-scene caching. Check caption sync
       in English and Hindi. *(done 2026-12-23)*
-- [ ] **Step 3 — Timing engine**: length measurement, shot splitting, image pace, warnings.
-      Unit tests for 15s, 60s, 3min, 7min, 10min timelines.
-- [ ] **Step 4 — Animation**: framing, motion, transitions, flash, flicker, whoosh. Check for
-      black edges and audio drift.
+- [x] **Step 3 — Timing engine**: length measurement, shot splitting, image pace, warnings.
+      Unit tests for 15s, 60s, 3min, 7min, 10min timelines. *(done 2026-12-23)*
+- [x] **Step 4 — Animation**: framing, motion, transitions, flash, flicker, whoosh. Check for
+      black edges and audio drift. *(done 2026-12-23)*
 - [ ] **Step 5 — UI and captions**: profile auto-sets voice/speed/caption style, still overridable.
       Add "Image pace" + "Auto animation" checkbox (default on). Show scene/image counts + warnings.
 - [ ] **Step 6 — Final test**
