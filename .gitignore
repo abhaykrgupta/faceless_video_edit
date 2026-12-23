@@ -4,4 +4,5 @@ __pycache__/
 models/*.onnx
 models/*.bin
 projects/*/out/*.mp4
+.cache/
 .DS_Store

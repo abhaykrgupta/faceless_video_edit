@@ -11,17 +11,21 @@ from core.tts import synthesize_all
 from core.captions import get_script_aligned_words, chunk_captions
 from core.compositor import render_scenes_video
 from core.audio_mix import build_background_track, mix_voice_and_music, load_or_synth_sfx, overlay_sfx
+from core.cache import load_cached_words, save_words
 
 
-def _concat_wavs(wav_paths, out_path):
+def _concat_wavs(wav_paths, out_path, pause_seconds=0.0):
+    """Concatenates scene wavs, inserting pause_seconds of silence between each pair."""
     chunks = []
     sr = None
-    for p in wav_paths:
+    for idx, p in enumerate(wav_paths):
         data, this_sr = sf.read(p)
         if sr is None:
             sr = this_sr
         elif this_sr != sr:
             raise ValueError(f"Sample rate mismatch: {p} is {this_sr}, expected {sr}")
+        if idx > 0 and pause_seconds > 0:
+            chunks.append(np.zeros(round(pause_seconds * sr), dtype=data.dtype))
         chunks.append(data)
     audio = np.concatenate(chunks)
     sf.write(out_path, audio, sr)
@@ -60,15 +64,23 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
 
     scenes_data = []
     n = len(tts_results)
+    pause = profile.pause_between_scenes
     for i, (image_path, r) in enumerate(zip(image_paths, tts_results)):
         if captions:
-            words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
+            cached_words = load_cached_words(r["cache_dir"])
+            if cached_words is not None:
+                words = cached_words
+            else:
+                words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
+                save_words(r["cache_dir"], words)
             chunks = chunk_captions(words, 3)
         else:
             chunks = []
+        is_last = i == n - 1
+        video_duration = r["duration"] + (0.0 if is_last else pause)
         scenes_data.append({
             "image_path": image_path,
-            "duration": r["duration"],
+            "duration": video_duration,
             "chunks": chunks,
             "effects": r["scene"].effects,
         })
@@ -84,7 +96,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     progress("video", "Video frames rendered", 85)
 
     voice_track = os.path.join(audio_dir, "_voice_track.wav")
-    _concat_wavs([r["wav_path"] for r in tts_results], voice_track)
+    _concat_wavs([r["wav_path"] for r in tts_results], voice_track, pause_seconds=pause)
 
     progress("audio", "Mixing background audio...", 88)
     voice_data, sr = sf.read(voice_track)
@@ -92,11 +104,13 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     mixed = mix_voice_and_music(voice_data, music)
 
     scene_start = 0.0
-    for r in tts_results:
+    for i, r in enumerate(tts_results):
         for sfx_name in r["scene"].sfx:
             sfx = load_or_synth_sfx(profile, sfx_name, sr)
             mixed = overlay_sfx(mixed, sfx, round(scene_start * sr))
         scene_start += r["duration"]
+        if i < n - 1:
+            scene_start += pause
 
     mixed_track = os.path.join(audio_dir, "_mixed_track.wav")
     sf.write(mixed_track, mixed, sr)

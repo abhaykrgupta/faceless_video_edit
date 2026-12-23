@@ -1,9 +1,9 @@
 # Status — Faceless Video Tool
 
-Last updated: 2026-12-23 (after Smart Profiles step 1: config)
+Last updated: 2026-12-23 (after Smart Profiles step 2: voice/pauses/caching)
 
 **Smart Profiles feature in progress** — see `PROFILES_PLAN.md` for the full spec and checklist.
-This replaces any earlier plan for voice/motion/caption automation. Currently on step 1 of 6.
+This replaces any earlier plan for voice/motion/caption automation. Currently on step 2 of 6.
 
 This file is updated after every work session so you can check progress without re-reading the whole chat. See `PROJECT.md` for the full spec.
 
@@ -26,6 +26,7 @@ This file is updated after every work session so you can check progress without 
 | Launcher | `Start Video Tool.command` — activates venv, starts uvicorn on :8000, opens browser | you've used it successfully |
 | **Captions on/off toggle** | CLI `--no-captions`; web UI checkbox (default on), preference remembered per profile via browser `localStorage`. When off, the whisper alignment step is skipped entirely (not just hidden) | CLI: 33s -> 11s render with `--no-captions` on the same sample, confirmed whisper stage genuinely skipped. Web UI: confirmed via API that the "captions" progress stage disappears entirely when off. |
 | **Smart Profiles step 1 (config)** | Unified schema across 5 profiles (mystery, emotional, pets + new motivational, facts): `pause_between_scenes`, `max_shot_seconds{short,long}` (+ `Profile.max_shot_for()` interpolation), `drone_fallback` flag, `animation` block (motion_mix/push_in/punch_in/transitions/flash/whoosh/etc.), `captions.words_per_chunk`/`pop_in`/`highlight_numbers`. Dead `default_effects` field removed (was never read anywhere). Render pipeline untouched — new fields load but aren't consumed yet. | All 5 profiles load + validate; 5 deliberately-broken configs each produced a clear, specific error; full render regression-tested: mystery+emotional (en), pets (hi), **both new profiles** (motivational en, facts hi) all rendered successfully end-to-end, plus `--no-captions` and the web UI `/api/profiles` endpoint. Nothing that worked before broke. |
+| **Smart Profiles step 2 (voice/pauses/cache)** | `pause_between_scenes` is now real: inserted as silence between scenes in the final audio, and each scene's video duration is extended to match (so A/V never drift). New `core/cache.py`: per-scene TTS wav + Whisper word-timing cache keyed by (scene text, voice, speed, lang) at repo-level `.cache/scenes/` (gitignored) — survives across jobs/retries, not just within one job dir. | Measured exact duration math: voice-only sum + (n-1)*pause == both the voice track AND final mp4 duration, to the millisecond. Cold-cache render 28.7s -> warm-cache (same script) 13.3s, confirming TTS+Whisper genuinely skipped on repeat. Captions checked frame-by-frame in English and Hindi right before/during/after the pause boundary — correct scene text, correct highlight, no desync, no garbage during the pause (last caption just lingers, which is fine). `--no-captions` still works (now 4.8s total thanks to cache too). |
 
 ## Not yet verified
 - You've successfully rendered through the actual web UI (2 completed jobs found on disk), so the core flow works. Not yet explicitly confirmed: drag-to-reorder thumbnails, the "Preview voice" button, and the recent-videos click-to-load behavior. The new captions checkbox hasn't been clicked by you yet either (backend-tested via `curl` only).
