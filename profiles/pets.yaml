@@ -1,24 +1,42 @@
 name: pets
 languages:
-  en:
-    voice: bf_emma
-    speed: 1.0
-  hi:
-    voice: hf_alpha
-    speed: 1.0
+  en: {voice: bf_emma, speed: 1.05}
+  hi: {voice: hf_alpha, speed: 1.05}
+pause_between_scenes: 0.25
+max_shot_seconds: {short: 2.8, long: 3.5}
+drone_fallback: false
 captions:
   font: Montserrat-Bold
+  words_per_chunk: 3
   size_ratio: 0.055
   color: "#FFFFFF"
   highlight_color: "#FFD700"
   outline_color: "#000000"
   outline_px: 3
+  pop_in: null
+  highlight_numbers: false
 music_dir: assets/music/pets
 sfx_dir: assets/sfx
-default_effects: [zoom, crossfade]
 watermark: null
 disclaimer: null
 title_style:
   font: Montserrat-ExtraBold
   color: "#FFFFFF"
   bg: "#8B5E34"
+animation:
+  motion_mix: [pan_left, pan_right, push_in]
+  push_in_pct: 0.08
+  punch_in: null
+  ease: linear
+  shot_transition: hard_cut
+  shot_crossfade_sec: 0.0
+  scene_transition: crossfade
+  scene_crossfade_sec: 0.25
+  first_scene_override: null
+  last_scene_override: null
+  flash: null
+  flicker_allowed: false
+  shake_allowed: false
+  whoosh_every_n_scenes: null
+  max_whoosh_per_minute: null
+  extra_punch_on_numbers: false

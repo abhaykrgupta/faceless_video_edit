@@ -104,8 +104,8 @@ flagged for your tuning pass in step 6e.
 
 ## Steps
 
-- [ ] **Step 1 — Config**: all values in 5 profile configs, with validation and clear errors.
-      No visual change yet.
+- [x] **Step 1 — Config**: all values in 5 profile configs, with validation and clear errors.
+      No visual change yet. *(done 2026-12-23)*
 - [ ] **Step 2 — Voice**: apply voice/speed/pauses, with per-scene caching. Check caption sync
       in English and Hindi.
 - [ ] **Step 3 — Timing engine**: length measurement, shot splitting, image pace, warnings.

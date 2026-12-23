@@ -1,24 +1,42 @@
 name: emotional
 languages:
-  en:
-    voice: af_bella
-    speed: 1.0
-  hi:
-    voice: hf_alpha
-    speed: 1.0
+  en: {voice: af_bella, speed: 0.90}
+  hi: {voice: hf_alpha, speed: 0.90}
+pause_between_scenes: 0.6
+max_shot_seconds: {short: 3.5, long: 4.5}
+drone_fallback: false
 captions:
   font: Montserrat-Bold
+  words_per_chunk: 3
   size_ratio: 0.06
   color: "#FFFFFF"
   highlight_color: "#FFD700"
   outline_color: "#000000"
   outline_px: 3
+  pop_in: null
+  highlight_numbers: false
 music_dir: assets/music/emotional
 sfx_dir: assets/sfx
-default_effects: [zoom, crossfade]
 watermark: null
 disclaimer: "Fictional story."
 title_style:
   font: Montserrat-ExtraBold
   color: "#FFFFFF"
   bg: "#2B2B2B"
+animation:
+  motion_mix: [push_in]
+  push_in_pct: 0.06
+  punch_in: null
+  ease: linear
+  shot_transition: crossfade
+  shot_crossfade_sec: 0.3
+  scene_transition: crossfade
+  scene_crossfade_sec: 0.6
+  first_scene_override: null
+  last_scene_override: zoom_out_slow
+  flash: null
+  flicker_allowed: false
+  shake_allowed: false
+  whoosh_every_n_scenes: null
+  max_whoosh_per_minute: null
+  extra_punch_on_numbers: false

@@ -1,6 +1,9 @@
 # Status — Faceless Video Tool
 
-Last updated: 2026-12-23 (after captions on/off toggle)
+Last updated: 2026-12-23 (after Smart Profiles step 1: config)
+
+**Smart Profiles feature in progress** — see `PROFILES_PLAN.md` for the full spec and checklist.
+This replaces any earlier plan for voice/motion/caption automation. Currently on step 1 of 6.
 
 This file is updated after every work session so you can check progress without re-reading the whole chat. See `PROJECT.md` for the full spec.
 
@@ -22,6 +25,7 @@ This file is updated after every work session so you can check progress without 
 | **Web UI backend** | FastAPI app: `/api/profiles`, `/api/voices`, `/api/voice_sample/{voice}`, `/api/render` (background job, threaded), `/api/jobs/{id}` (stage+percent polling), `/api/recent` | full render driven via `curl` end-to-end: job queued -> progress through parsing/voice/captions/video/audio/mux -> done -> video served at `/media/projects/...` -> appeared in recent list. Mismatch error case also confirmed ("3 scenes in script, 2 images in ..."). You've also successfully run it yourself (2 renders found in `projects/`). |
 | Launcher | `Start Video Tool.command` — activates venv, starts uvicorn on :8000, opens browser | you've used it successfully |
 | **Captions on/off toggle** | CLI `--no-captions`; web UI checkbox (default on), preference remembered per profile via browser `localStorage`. When off, the whisper alignment step is skipped entirely (not just hidden) | CLI: 33s -> 11s render with `--no-captions` on the same sample, confirmed whisper stage genuinely skipped. Web UI: confirmed via API that the "captions" progress stage disappears entirely when off. |
+| **Smart Profiles step 1 (config)** | Unified schema across 5 profiles (mystery, emotional, pets + new motivational, facts): `pause_between_scenes`, `max_shot_seconds{short,long}` (+ `Profile.max_shot_for()` interpolation), `drone_fallback` flag, `animation` block (motion_mix/push_in/punch_in/transitions/flash/whoosh/etc.), `captions.words_per_chunk`/`pop_in`/`highlight_numbers`. Dead `default_effects` field removed (was never read anywhere). Render pipeline untouched — new fields load but aren't consumed yet. | All 5 profiles load + validate; 5 deliberately-broken configs each produced a clear, specific error; full render regression-tested: mystery+emotional (en), pets (hi), **both new profiles** (motivational en, facts hi) all rendered successfully end-to-end, plus `--no-captions` and the web UI `/api/profiles` endpoint. Nothing that worked before broke. |
 
 ## Not yet verified
 - You've successfully rendered through the actual web UI (2 completed jobs found on disk), so the core flow works. Not yet explicitly confirmed: drag-to-reorder thumbnails, the "Preview voice" button, and the recent-videos click-to-load behavior. The new captions checkbox hasn't been clicked by you yet either (backend-tested via `curl` only).
@@ -33,10 +37,10 @@ This file is updated after every work session so you can check progress without 
 - No real music/sfx asset files yet — silence + synthetic drone + synthetic sfx blips only, by your choice (step 12 decision).
 - Watermark field exists in profile schema but is unused (skipped for v1, by your choice).
 - Harmless `objc[...]: Class AVFFrameReceiver...` duplicate-symbol warning prints on every run (cv2 and av both bundle `libavdevice`) — ignorable noise, not a crash.
-- Render speed has only been benchmarked on an 11-second synthetic clip (~30s wall-clock including one-time model loads). Not yet benchmarked against the 1-2 min/min target on a real 60-90s script — that's step 14.
+- **Render speed is well over the 1-2 min/min target**: a real 52s Hindi script took 7m06s (~8.25x realtime) end-to-end with captions on. Likely culprits: Whisper alignment and/or per-frame outline-text drawing. This needs profiling/fixing — tracked as the step 6d target in `PROFILES_PLAN.md`.
 
 ## Not started yet
-- Step 14: end-to-end render + speed benchmark on your real script (waiting on `projects/test01/script.txt` + `projects/test01/images/`).
+- Smart Profiles steps 2-6 (voice/pauses, timing engine, animation, UI, final test) — see `PROFILES_PLAN.md`.
 - Step 15 / later phases: stock mode (Pexels), clip mode (AI image-to-video).
 - `--list-voices` CLI audition command (web UI's voice preview covers this need for now).
 - Real licensed music/sfx asset files.

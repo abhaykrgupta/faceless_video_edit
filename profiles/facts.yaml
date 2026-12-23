@@ -1,0 +1,44 @@
+# New profile. Caption/title colors are my own design choice (no palette was specified) --
+# flag for tuning in step 6e.
+name: facts
+languages:
+  en: {voice: am_puck, speed: 1.12}
+  hi: {voice: hm_psi, speed: 1.12}
+pause_between_scenes: 0.15
+max_shot_seconds: {short: 2.0, long: 2.8}
+drone_fallback: false
+captions:
+  font: Montserrat-Bold
+  words_per_chunk: 2
+  size_ratio: 0.075
+  color: "#FFFFFF"
+  highlight_color: "#00D4FF"
+  outline_color: "#000000"
+  outline_px: 3
+  pop_in: {from: 0.9, to: 1.0, duration: 0.1}
+  highlight_numbers: true
+music_dir: assets/music/facts
+sfx_dir: assets/sfx
+watermark: null
+disclaimer: null
+title_style:
+  font: Montserrat-ExtraBold
+  color: "#FFFFFF"
+  bg: "#0B3D91"
+animation:
+  motion_mix: [punch_in]
+  push_in_pct: null
+  punch_in: {from: 1.0, to: 1.12, duration: 0.25, drift: true}
+  ease: linear
+  shot_transition: hard_cut
+  shot_crossfade_sec: 0.0
+  scene_transition: hard_cut
+  scene_crossfade_sec: 0.0
+  first_scene_override: null
+  last_scene_override: null
+  flash: null
+  flicker_allowed: false
+  shake_allowed: false
+  whoosh_every_n_scenes: 2
+  max_whoosh_per_minute: 3
+  extra_punch_on_numbers: true

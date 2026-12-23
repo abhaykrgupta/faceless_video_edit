@@ -1,0 +1,44 @@
+# New profile. Caption/title colors are my own design choice (no palette was specified) --
+# flag for tuning in step 6e.
+name: motivational
+languages:
+  en: {voice: am_fenrir, speed: 1.00}
+  hi: {voice: hm_omega, speed: 1.00}
+pause_between_scenes: 0.35
+max_shot_seconds: {short: 2.2, long: 3.0}
+drone_fallback: false
+captions:
+  font: Montserrat-Bold
+  words_per_chunk: 2
+  size_ratio: 0.075
+  color: "#FFFFFF"
+  highlight_color: "#FF4500"
+  outline_color: "#000000"
+  outline_px: 3
+  pop_in: {from: 0.9, to: 1.0, duration: 0.1}
+  highlight_numbers: false
+music_dir: assets/music/motivational
+sfx_dir: assets/sfx
+watermark: null
+disclaimer: null
+title_style:
+  font: Montserrat-ExtraBold
+  color: "#FFFFFF"
+  bg: "#C0392B"
+animation:
+  motion_mix: [push_in]
+  push_in_pct: 0.10
+  punch_in: null
+  ease: ease_out
+  shot_transition: hard_cut
+  shot_crossfade_sec: 0.0
+  scene_transition: hard_cut
+  scene_crossfade_sec: 0.0
+  first_scene_override: null
+  last_scene_override: null
+  flash: {scenes: [first, last], duration: 0.15, color: white}
+  flicker_allowed: false
+  shake_allowed: false
+  whoosh_every_n_scenes: 3
+  max_whoosh_per_minute: 3
+  extra_punch_on_numbers: false
