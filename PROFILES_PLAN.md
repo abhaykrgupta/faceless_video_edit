@@ -124,8 +124,9 @@ flagged for your tuning pass in step 6e.
       Unit tests for 15s, 60s, 3min, 7min, 10min timelines. *(done 2026-12-23)*
 - [x] **Step 4 — Animation**: framing, motion, transitions, flash, flicker, whoosh. Check for
       black edges and audio drift. *(done 2026-12-23)*
-- [ ] **Step 5 — UI and captions**: profile auto-sets voice/speed/caption style, still overridable.
+- [x] **Step 5 — UI and captions**: profile auto-sets voice/speed/caption style, still overridable.
       Add "Image pace" + "Auto animation" checkbox (default on). Show scene/image counts + warnings.
+      *(done 2026-12-23)*
 - [ ] **Step 6 — Final test**
   - [ ] 6a. Render `projects/emotional02` in all 5 profiles (ask for files if missing).
   - [ ] 6b. Render 3min + 7min videos in emotional and facts, long format, + one 7min Hindi video

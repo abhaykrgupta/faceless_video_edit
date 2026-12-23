@@ -61,7 +61,19 @@ She waited at the station every single day for ten years.
     <label for="hook">Hook title (first ~3s, optional)</label>
     <input type="text" id="hook" placeholder="This ship vanished in 1947 and was never found.">
 
+    <div class="row">
+      <div class="field">
+        <label for="pace">Image pace</label>
+        <select id="pace">
+          <option value="fast">Fast</option>
+          <option value="normal">Normal</option>
+          <option value="slow">Slow</option>
+        </select>
+      </div>
+    </div>
+
     <label class="checkbox-row"><input type="checkbox" id="captions" checked> Captions</label>
+    <label class="checkbox-row"><input type="checkbox" id="autoAnimation" checked> Auto animation</label>
 
     <button id="renderBtn">Render video</button>
 
@@ -69,6 +81,7 @@ She waited at the station every single day for ten years.
       <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
       <div id="progressLabel" class="hint"></div>
     </div>
+    <div id="warningsBox" class="warnings hidden"></div>
     <div id="errorBox" class="error hidden"></div>
   </div>
 

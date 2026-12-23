@@ -34,6 +34,10 @@ def main():
     if not os.path.isdir(images_dir):
         sys.exit(f"Images folder not found: {images_dir}")
 
+    def cli_progress(stage, detail, percent):
+        if stage == "warning":
+            print(f"WARNING: {detail}")
+
     out_path = render_video(
         script_path=script_path,
         images_dir=images_dir,
@@ -48,6 +52,7 @@ def main():
         captions=not args.no_captions,
         auto_animation=not args.no_auto_animation,
         pace=args.pace,
+        progress_cb=cli_progress,
     )
     print(f"Done: {out_path}")
 

@@ -94,7 +94,8 @@ def _new_job_id():
     return datetime.now().strftime("web_%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:4]
 
 
-def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, speed, hook, captions):
+def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, speed, hook,
+             captions, auto_animation, pace):
     try:
         job_dir = os.path.join(PROJECTS_DIR, job_id)
         images_dir = os.path.join(job_dir, "images")
@@ -110,9 +111,13 @@ def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, s
                 f.write(content)
 
         def progress_cb(stage, detail, percent):
-            _set_job(job_id, stage=stage, detail=detail, percent=percent)
+            if stage == "warning":
+                with JOBS_LOCK:
+                    JOBS[job_id].setdefault("warnings", []).append(detail)
+            else:
+                _set_job(job_id, stage=stage, detail=detail, percent=percent)
 
-        _set_job(job_id, status="running", stage="starting", percent=1, detail="Starting...")
+        _set_job(job_id, status="running", stage="starting", percent=1, detail="Starting...", warnings=[])
 
         out_path = render_video(
             script_path=script_path,
@@ -126,6 +131,8 @@ def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, s
             speed_override=speed,
             progress_cb=progress_cb,
             captions=captions,
+            auto_animation=auto_animation,
+            pace=pace,
         )
         rel = os.path.relpath(out_path, PROJECTS_DIR).replace(os.sep, "/")
         _set_job(job_id, status="done", stage="done", percent=100, detail="Done",
@@ -144,6 +151,8 @@ async def api_render(
     speed: float = Form(1.0),
     hook: str = Form(""),
     captions: bool = Form(True),
+    auto_animation: bool = Form(True),
+    pace: str = Form("fast"),
     images: list[UploadFile] = File(...),
 ):
     job_id = _new_job_id()
@@ -154,7 +163,8 @@ async def api_render(
 
     threading.Thread(
         target=_run_job,
-        args=(job_id, script, image_files, profile, format, lang, voice, speed, hook, captions),
+        args=(job_id, script, image_files, profile, format, lang, voice, speed, hook,
+              captions, auto_animation, pace),
         daemon=True,
     ).start()
 

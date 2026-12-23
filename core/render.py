@@ -76,7 +76,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
             else:
                 words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
                 save_words(r["cache_dir"], words)
-        chunks = chunk_captions(words, 3) if captions else []
+        chunks = chunk_captions(words, profile.captions["words_per_chunk"]) if captions else []
         is_last = i == n - 1
         pause_after = 0.0 if is_last else pause
         scenes_data.append({
@@ -100,7 +100,7 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
         for s, planned in zip(scenes_data, plan["scenes"]):
             s["shot_boundaries"] = planned["shot_boundaries"]
         for warning in plan["warnings"]:
-            progress("video", warning, 65)
+            progress("warning", warning, 65)
         _, whoosh_scene_indices = render_smart_video(
             scenes_data, silent_video, profile, fmt=fmt, hook_title=hook_title,
             seed_key=os.path.abspath(script_path), lang=lang,

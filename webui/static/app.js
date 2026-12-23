@@ -126,6 +126,17 @@ async function loadRecent() {
   }
 }
 
+function renderWarnings(warnings) {
+  const box = $("warningsBox");
+  if (!warnings.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = warnings.map(w => `<div>${w}</div>`).join("");
+}
+
 function showResult(videoUrl) {
   $("resultBox").classList.remove("hidden");
   $("resultVideo").src = videoUrl;
@@ -161,6 +172,7 @@ async function pollJob(jobId) {
   }
 
   setProgress(job.percent || 0, `${job.stage || "working"}: ${job.detail || ""}`);
+  renderWarnings(job.warnings || []);
 
   if (job.status === "done") {
     clearInterval(pollTimer);
@@ -196,12 +208,15 @@ async function startRender() {
   form.append("speed", $("speed").value);
   form.append("hook", $("hook").value);
   form.append("captions", $("captions").checked);
+  form.append("auto_animation", $("autoAnimation").checked);
+  form.append("pace", $("pace").value);
   for (const file of selectedFiles) {
     form.append("images", file);
   }
 
   $("renderBtn").disabled = true;
   $("resultBox").classList.add("hidden");
+  renderWarnings([]);
   setProgress(0, "Uploading...");
 
   try {

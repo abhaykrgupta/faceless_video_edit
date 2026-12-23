@@ -79,6 +79,10 @@ def _draw_outlined_text(draw, pos, text, font, fill, outline_color, outline_px):
     draw.text((x, y), text, font=font, fill=fill)
 
 
+def _is_number(text: str) -> bool:
+    return any(c.isdigit() for c in text)
+
+
 def draw_caption(frame_bgr, chunk: dict | None, t: float, caption_style: dict, W: int, H: int, lang: str = "en"):
     if chunk is None:
         return frame_bgr
@@ -87,11 +91,22 @@ def draw_caption(frame_bgr, chunk: dict | None, t: float, caption_style: dict, W
     active_idx = _active_word_index(chunk, t)
 
     font_name = font_name_for_lang(caption_style.get("font", "Arial-Bold"), lang)
-    font_size = max(10, round(caption_style.get("size_ratio", 0.055) * H))
+    base_font_size = max(10, round(caption_style.get("size_ratio", 0.055) * H))
     outline_px = caption_style.get("outline_px", 3)
     color = caption_style.get("color", "#FFFFFF")
     highlight = caption_style.get("highlight_color", "#FFD700")
     outline_color = caption_style.get("outline_color", "#000000")
+    highlight_numbers = caption_style.get("highlight_numbers", False)
+
+    pop_in = caption_style.get("pop_in")
+    pop_scale = 1.0
+    if pop_in:
+        elapsed = t - chunk["start"]
+        if 0 <= elapsed < pop_in["duration"]:
+            pp = elapsed / pop_in["duration"] if pop_in["duration"] > 0 else 1.0
+            pop_scale = pop_in["from"] + (pop_in["to"] - pop_in["from"]) * pp
+
+    font_size = max(10, round(base_font_size * pop_scale))
 
     img = Image.fromarray(cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(img)
@@ -113,7 +128,8 @@ def draw_caption(frame_bgr, chunk: dict | None, t: float, caption_style: dict, W
     y = H * 0.78
 
     for i, w in enumerate(words):
-        fill = highlight if i == active_idx else color
+        is_highlighted = i == active_idx or (highlight_numbers and _is_number(w["text"]))
+        fill = highlight if is_highlighted else color
         _draw_outlined_text(draw, (x, y), w["text"], font, fill, outline_color, outline_px)
         x += widths[i] + spacer
 
