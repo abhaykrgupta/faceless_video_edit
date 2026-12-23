@@ -45,6 +45,19 @@ async function loadVoices() {
   }
 }
 
+function captionsKey(profile) {
+  return `captions_pref_${profile}`;
+}
+
+function loadCaptionsPref() {
+  const stored = localStorage.getItem(captionsKey($("profile").value));
+  $("captions").checked = stored === null ? true : stored === "true";
+}
+
+function saveCaptionsPref() {
+  localStorage.setItem(captionsKey($("profile").value), $("captions").checked);
+}
+
 function applyProfileDefaults() {
   const profile = $("profile").value;
   const lang = $("lang").value;
@@ -53,6 +66,7 @@ function applyProfileDefaults() {
   $("voice").value = info.voice[lang];
   $("speed").value = info.speed[lang];
   $("speedVal").textContent = info.speed[lang];
+  loadCaptionsPref();
 }
 
 function renderThumbs() {
@@ -181,6 +195,7 @@ async function startRender() {
   form.append("voice", $("voice").value);
   form.append("speed", $("speed").value);
   form.append("hook", $("hook").value);
+  form.append("captions", $("captions").checked);
   for (const file of selectedFiles) {
     form.append("images", file);
   }
@@ -214,6 +229,7 @@ $("script").addEventListener("input", updateSceneCount);
 $("profile").addEventListener("change", applyProfileDefaults);
 $("lang").addEventListener("change", applyProfileDefaults);
 $("speed").addEventListener("input", () => $("speedVal").textContent = $("speed").value);
+$("captions").addEventListener("change", saveCaptionsPref);
 $("renderBtn").addEventListener("click", startRender);
 $("previewVoiceBtn").addEventListener("click", () => {
   const audio = $("previewAudio");

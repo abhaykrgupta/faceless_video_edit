@@ -94,7 +94,7 @@ def _new_job_id():
     return datetime.now().strftime("web_%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:4]
 
 
-def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, speed, hook):
+def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, speed, hook, captions):
     try:
         job_dir = os.path.join(PROJECTS_DIR, job_id)
         images_dir = os.path.join(job_dir, "images")
@@ -125,6 +125,7 @@ def _run_job(job_id, script_text, image_files, profile_name, fmt, lang, voice, s
             voice_override=voice or None,
             speed_override=speed,
             progress_cb=progress_cb,
+            captions=captions,
         )
         rel = os.path.relpath(out_path, PROJECTS_DIR).replace(os.sep, "/")
         _set_job(job_id, status="done", stage="done", percent=100, detail="Done",
@@ -142,6 +143,7 @@ async def api_render(
     voice: str = Form(""),
     speed: float = Form(1.0),
     hook: str = Form(""),
+    captions: bool = Form(True),
     images: list[UploadFile] = File(...),
 ):
     job_id = _new_job_id()
@@ -152,7 +154,7 @@ async def api_render(
 
     threading.Thread(
         target=_run_job,
-        args=(job_id, script, image_files, profile, format, lang, voice, speed, hook),
+        args=(job_id, script, image_files, profile, format, lang, voice, speed, hook, captions),
         daemon=True,
     ).start()
 

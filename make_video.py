@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--out", default=None, help="Output mp4 path (default: <script_dir>/out/final.mp4)")
     parser.add_argument("--voice", default=None, help="Override the profile's default Kokoro voice")
     parser.add_argument("--speed", type=float, default=None, help="Override the profile's default speed")
+    parser.add_argument("--no-captions", action="store_true", help="Disable captions and skip whisper timing")
     args = parser.parse_args()
 
     script_path = os.path.abspath(args.script)
@@ -40,6 +41,7 @@ def main():
         out_path=os.path.abspath(args.out) if args.out else None,
         voice_override=args.voice,
         speed_override=args.speed,
+        captions=not args.no_captions,
     )
     print(f"Done: {out_path}")
 

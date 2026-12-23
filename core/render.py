@@ -30,7 +30,8 @@ def _concat_wavs(wav_paths, out_path):
 
 def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
                   hook_title=None, out_path=None, job_dir=None,
-                  voice_override=None, speed_override=None, progress_cb=None):
+                  voice_override=None, speed_override=None, progress_cb=None,
+                  captions=True):
     """progress_cb(stage: str, detail: str, percent: int), called at major pipeline stages."""
     def progress(stage, detail, percent):
         if progress_cb:
@@ -60,15 +61,21 @@ def render_video(script_path, images_dir, profile_name, fmt="reel", lang="en",
     scenes_data = []
     n = len(tts_results)
     for i, (image_path, r) in enumerate(zip(image_paths, tts_results)):
-        words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
-        chunks = chunk_captions(words, 3)
+        if captions:
+            words = get_script_aligned_words(r["wav_path"], r["scene"].text, language=lang)
+            chunks = chunk_captions(words, 3)
+        else:
+            chunks = []
         scenes_data.append({
             "image_path": image_path,
             "duration": r["duration"],
             "chunks": chunks,
             "effects": r["scene"].effects,
         })
-        progress("captions", f"Captions {i + 1}/{n}", 40 + round(20 * (i + 1) / n))
+        if captions:
+            progress("captions", f"Captions {i + 1}/{n}", 40 + round(20 * (i + 1) / n))
+    if not captions:
+        progress("captions", "Captions disabled, skipped", 60)
 
     progress("video", "Rendering video frames...", 65)
     silent_video = os.path.join(job_dir, "out", "_silent.mp4")

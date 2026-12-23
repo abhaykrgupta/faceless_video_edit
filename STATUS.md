@@ -1,6 +1,6 @@
 # Status — Faceless Video Tool
 
-Last updated: 2026-12-21 (after Devanagari caption/title font fix)
+Last updated: 2026-12-23 (after captions on/off toggle)
 
 This file is updated after every work session so you can check progress without re-reading the whole chat. See `PROJECT.md` for the full spec.
 
@@ -19,13 +19,15 @@ This file is updated after every work session so you can check progress without 
 | Background audio | Profile `music_dir` track, or synthetic drone fallback (no real music files yet — your choice), mixed low under voice with clipping guard | drone audibly mixed, levels checked |
 | Full render pipeline | `core/render.py`: parse -> TTS -> whisper align -> compositor -> audio mix -> ffmpeg mux -> `final.mp4` | 4+ full end-to-end renders on sample script |
 | CLI | `make_video.py script.txt --profile X --format reel\|long --lang en\|hi --hook "..." --voice NAME --speed N [--images DIR] [--out PATH]` | ran repeatedly, all flags exercised |
-| **Web UI backend** | FastAPI app: `/api/profiles`, `/api/voices`, `/api/voice_sample/{voice}`, `/api/render` (background job, threaded), `/api/jobs/{id}` (stage+percent polling), `/api/recent` | full render driven via `curl` end-to-end: job queued -> progress through parsing/voice/captions/video/audio/mux -> done -> video served at `/media/projects/...` -> appeared in recent list. Mismatch error case also confirmed ("3 scenes in script, 2 images in ..."). |
-| Launcher | `Start Video Tool.command` — activates venv, starts uvicorn on :8000, opens browser | executable, not yet double-clicked by you |
+| **Web UI backend** | FastAPI app: `/api/profiles`, `/api/voices`, `/api/voice_sample/{voice}`, `/api/render` (background job, threaded), `/api/jobs/{id}` (stage+percent polling), `/api/recent` | full render driven via `curl` end-to-end: job queued -> progress through parsing/voice/captions/video/audio/mux -> done -> video served at `/media/projects/...` -> appeared in recent list. Mismatch error case also confirmed ("3 scenes in script, 2 images in ..."). You've also successfully run it yourself (2 renders found in `projects/`). |
+| Launcher | `Start Video Tool.command` — activates venv, starts uvicorn on :8000, opens browser | you've used it successfully |
+| **Captions on/off toggle** | CLI `--no-captions`; web UI checkbox (default on), preference remembered per profile via browser `localStorage`. When off, the whisper alignment step is skipped entirely (not just hidden) | CLI: 33s -> 11s render with `--no-captions` on the same sample, confirmed whisper stage genuinely skipped. Web UI: confirmed via API that the "captions" progress stage disappears entirely when off. |
 
 ## Not yet verified
-- **Web UI frontend JS has not been exercised in an actual browser** — only the backend API was tested via `curl`. Specifically unverified: drag-to-reorder thumbnails, the "Preview voice" button, the live progress bar polling loop, and the recent-videos click-to-load behavior. Please open it and click around; report anything broken.
+- You've successfully rendered through the actual web UI (2 completed jobs found on disk), so the core flow works. Not yet explicitly confirmed: drag-to-reorder thumbnails, the "Preview voice" button, and the recent-videos click-to-load behavior. The new captions checkbox hasn't been clicked by you yet either (backend-tested via `curl` only).
 
 ## Known issues / limitations (carry these in mind)
+- **If the web server is already running when backend code changes (`core/*.py`, `webui/server.py`), you must restart it** (quit the "Start Video Tool.command" Terminal window and relaunch it) — uvicorn doesn't hot-reload, so a running server silently keeps executing the old code even though new form fields are sent to it. Caught this exact issue testing the captions toggle.
 - PyAV pinned to `av==13.1.0` in `requirements.txt` — newer PyAV breaks faster-whisper's audio decode. Don't let `pip install -U` drift this.
 - `[emotion:]` tags are a speed-multiplier hack, not real emotional TTS (Kokoro has no emotion conditioning).
 - No real music/sfx asset files yet — silence + synthetic drone + synthetic sfx blips only, by your choice (step 12 decision).

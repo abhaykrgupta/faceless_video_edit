@@ -58,6 +58,17 @@ textarea { resize: vertical; }
 .voice-row { display: flex; gap: 8px; }
 .voice-row select { flex: 1; }
 
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.checkbox-row input { width: 16px; height: 16px; }
+
 button {
   background: var(--accent);
   color: #1a1a1a;
